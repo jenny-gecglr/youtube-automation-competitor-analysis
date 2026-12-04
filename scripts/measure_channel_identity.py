@@ -4,7 +4,7 @@ Usage: python -I -X utf8 measure_channel_identity.py <transcript.txt> [output.js
 
 What it does: reports evidence for telling a narrator channel from a lesson or news channel as densities per
 1000 words, and finds CTA positions as percentages of the transcript. It needs NO punctuation (raw NotebookLM
-transcripts have none). It does not interpret anything: the strongest model reads the transcript and interprets
+transcripts have none). It does not interpret anything: the strong model reads the transcript and interprets
 the numbers on the card. English-language transcripts only; edit the marker lists for other languages.
 """
 import json

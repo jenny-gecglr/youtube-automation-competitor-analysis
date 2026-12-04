@@ -108,14 +108,14 @@ Rule: **Did you really read them?** "Could you read all scripts, or did you make
 The thumbnail is the most important thing on a YouTube channel; CTR and views depend on it directly, so it has to be made flawlessly.
 
 1. **Examine all thumbnails in minute detail:** composition, color, tone, **fullness**, dominance, figure, text. They are given 10 at a time.
-2. **Palette identical to the competitor's** (the same in both channels). Neon balance: in the competitor's thumbnails **the whole composition has the same dominance and all colors are neon**. One object (a chest, a gem) dominating is a mistake.
+2. **Follow the competitor's palette direction** (the same color logic and tone, in your own images; never a one-to-one image). Neon balance: in the competitor's thumbnails **the whole composition has the same dominance and all colors are neon**. One object (a chest, a gem) dominating is a mistake.
 3. **"Full and balanced"**, not empty or artificial ("like a cheap marketplace thumbnail").
-4. **Describe the competitor's thumbnail "exactly, and produce the exact prompt"** (for an image generator such as Google Flow). **How closely to resemble the competitor is not fixed by a general rule; the user decides at every concept.** The AI does not set its own limit of "resemble this much"; it extracts every detail of each thumbnail and presents it (list 5A below). The competitor's image itself is never copied.
+4. **Describe the competitor's thumbnail precisely, then write a prompt for your own image** (for an image generator such as Google Flow). The competitor's text, sentences and visuals are never copied one to one; the method and style are understood and applied. Style and palette direction can be followed, but no one-to-one image or text is produced. **Within that limit, how closely to resemble the competitor is not fixed by a general rule; the user decides at every concept.** The AI does not set its own limit of "resemble this much"; it extracts every detail of each thumbnail and presents it (list 5A below). The competitor's image itself is never copied.
 5. **Thumbnail text:** short (2 lines, 2+2 / 3+2 words), **matching the title**, **emotion-triggering**. "On a trend channel the viewer has to be triggered emotionally; with too short a text there is no emotional bond, it feels empty: *what should they get, what does this channel promise?*" Long text shrinks and cannot be read.
 6. **One word in red** (the emphasized word at the end of a sentence); a red arrow and so on. Added by hand in Canva; it does not enter the master.
 7. **Character reference** (a historical or mythological figure): faithful to the real look; add a reference image; extra research if needed.
 8. **Production:** a **text-free image** with Google Flow, then the text is added separately; if a brand must show, link to the original packaging image.
-9. **Channel logo and banner:** the competitor's is given as an example; the logo is **square**, colors like the competitor's, **vivid** (no darkening or haze), the channel name large at bottom center like the competitor's, the "follow" logo red, the banner at YouTube size and in the **safe area**. For the channel name, the figure (dragon, crow, mysterious man in a hoodie) must match the competitor's figure in strength.
+9. **Channel logo and banner:** the competitor's is given as an example; the logo is **square**, the competitor's liveliness and contrast (inside the skill, SKILL.md A10 applies: the competitor's main color tone is not used for logo and banner, and nothing is reproduced one to one), **vivid** (no darkening or haze), the channel name large at bottom center like the competitor's, the "follow" logo red, the banner at YouTube size and in the **safe area**. For the channel name, the figure (dragon, crow, mysterious man in a hoodie) must match the competitor's figure in strength.
 
 ### 5A. Thumbnail detail extraction list (mandatory in every analysis)
 For every competitor thumbnail (at least the 10 most viewed, all if possible), write the items below one by one. One row/table line per thumbnail; at the end extract the "shared pattern" and the "exceptions". Numeric items are measured by code where possible.
@@ -134,7 +134,7 @@ For every competitor thumbnail (at least the 10 most viewed, all if possible), w
 13. **Good vs bad performance:** put the most and least viewed thumbnails side by side; which item causes the difference (beware of selection bias).
 14. **Production recipe:** an exact recipe for making this thumbnail (a text-free image prompt for the generator: an English prompt + an explanation), then the text in Canva.
 15. **Unmeasurable/uncertain:** the AI's inference and what was measured are labeled separately (`[MEASURED]` / `[AI COMMENT]`); the user reads the emotion and decides.
-**Output:** after this list, present a "what is shared / what changes" summary. **How closely to resemble is decided by the user together with the concept.**
+**Output:** after this list, present a "what is shared / what changes" summary. **How closely to resemble is decided by the user together with the concept; a one-to-one copy of an image or text is never produced.**
 
 ---
 
@@ -219,7 +219,7 @@ The purpose of competitor analysis: **rules list → master prompt.** "If it wil
 | A wrong count (6 instead of 13) | Rule: as many as asked |
 | Suspicion of an invented summary | "Did you really read them?" |
 | Title overlap (an English channel was closed) | Rule: search YouTube |
-| Making the thumbnail far from the competitor ("cheap marketplace thumbnail") | Exact color / full / balanced |
+| Making the thumbnail far from the competitor ("cheap marketplace thumbnail") | Follow the palette direction / full / balanced (never a one-to-one image) |
 | Inconsistency inside the master (step numbers, version) | Master audit |
 | Counting a rule violation as a "warning" | "It needs a fix" |
 | Not weighing the legal risk of a target country | A "what must I not do?" analysis |

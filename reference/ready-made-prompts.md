@@ -1,6 +1,6 @@
 # Competitor analysis: ready-made prompts
 
-These are prompts the author really used in competitor-analysis sessions, kept close to how they were written. Only the [bracketed] parts change. For the reason behind each rule see [method-and-rules.md](method-and-rules.md). Use them when you run the steps by hand or in another assistant; inside the skill, the workflow in `SKILL.md` already issues the equivalent requests.
+These are prompts the author really used in competitor-analysis sessions, kept close to how they were written (wording that asked for a one-to-one copy of a competitor's visuals has been adjusted to the rule: the competitor's text, sentences and visuals are never copied one to one; its method and style are understood and applied). Only the [bracketed] parts change. For the reason behind each rule see [method-and-rules.md](method-and-rules.md). Use them when you run the steps by hand or in another assistant; inside the skill, the workflow in `SKILL.md` already issues the equivalent requests.
 
 ## 1. One channel, deep analysis (the standard one, used most)
 ```
@@ -49,7 +49,7 @@ Can you see all the thumbnails, or should I send you the images?
 I will send 10 more. I want you to analyze all of them in minute detail. We will make the same style but according to our own titles.
 ```
 ```
-The colors will be exactly like my main competitor's. I want you to describe [the competitor's thumbnails] exactly, one by one, that is, produce the exact prompts so I can make the same.
+The color direction will follow my main competitor's. I want you to describe [the competitor's thumbnails] in detail, one by one, and write prompts so I can make my own images in that style, with no one-to-one copy of any image or text.
 ```
 Thumbnail text: *"texts of [3] words to go on the thumbnails, matching the section; analyze them with the thumbnails, look, these are examples, there are names written on the collective image, match the titles with them, let us find a pattern. It must trigger emotion too; write their translations next to them."*
 
@@ -113,7 +113,7 @@ Give [10] suggestions for the channel name and write their translations next to 
 First let us write the channel description; the competitor's is this [paste the description]; I want it according to the rules you understood but with a few emojis. It must not exceed 1000 characters. Write the translation too.
 ```
 ```
-I am giving you an example so I can make my logo and channel image, my competitor's. Can you write a prompt for Google Flow so I can make similar ones for my channel? Do not skip the YouTube channel cover size, it must be exactly that size and with its safe areas. The colors will be the same as the competitor's.
+I am giving you an example so I can make my logo and channel image, my competitor's. Can you write a prompt for Google Flow so I can make my own in a similar style for my channel, without reproducing theirs? Do not skip the YouTube channel cover size, it must be exactly that size and with its safe areas. Keep the same liveliness and contrast as the competitor's, in my own colors.
 ```
 
 ## 12. Could I do the same as the competitor with my master?

@@ -4,7 +4,7 @@ Usage: python -I -X utf8 measure_genre_curve.py <competitor-folder> [output.json
 Reads : <competitor-folder>/videos/*/meta.json (date, views, duration), written by fetch_competitor_data.py
 Measures: each video's age in days and views per day; the median views per day of the newer and older halves;
           the rank correlation between age and views per day; the share of the most viewed video; upload frequency.
-It does not interpret: the "rough_hints" field is a crude marker, the decision is read and made by the strongest
+It does not interpret: the "rough_hints" field is a crude marker, the decision is read and made by the strong
 model together with the user.
 """
 import json
