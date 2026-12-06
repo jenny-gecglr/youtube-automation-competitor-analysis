@@ -10,6 +10,10 @@
 
 **Contents:** [Two modes](#two-modes-quick-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
+## What's new in v2.2.1
+
+- **Optional section for our own additions and clashes.** The pattern list may end with rules of our own that the competitor does not have, and with clashes between our own rules. If there are none the section says "none"; nothing is required and the gate does not check it.
+
 ## What's new in v2.2.0
 
 - **No pattern gets lost.** A mandatory flow for both modes: every analysis step writes its findings into one pattern question list, nothing is eliminated before you are asked, and the master is written only from your answers.
