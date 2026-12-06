@@ -10,6 +10,10 @@
 
 **Contents:** [Two modes](#two-modes-quick-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
+## What's new in v2.3.0
+
+- **Your own identity decisions go into the master too.** A 12-question form written for a complete beginner (`reference/identity-questions.json`) asks about tone, narrator voice, visual style, colours, subtitles, a fixed character and place, thumbnails, things you never do, opening and closing signature, music and the channel name. Each question says what it is, gives an example and says why it matters; "Help me choose" gets 3 suggestions. The answers form a separate section of the master. Optional, and the gate does not check it.
+
 ## What's new in v2.2.1
 
 - **Optional section for our own additions and clashes.** The pattern list may end with rules of our own that the competitor does not have, and with clashes between our own rules. If there are none the section says "none"; nothing is required and the gate does not check it.
@@ -191,7 +195,8 @@ flowchart TD
     B1D --> G4{"You approve the titles and the order?"}
     G4 --> B2["B2 Question form filled from the competitor: measured value, suggestion, your decision"]
     B2 --> G5{"You fill in the form"}
-    G5 --> B3["B3 Master prompt written by the strong model from your answers"]
+    G5 --> B2B["B2b Optional: your own identity decisions, asked with an explained form"]
+    B2B --> B3["B3 Master prompt written by the strong model from your answers"]
     B3 --> B5["B5 Rules written into checker tools generated per channel + rule matrix + self-test"]
     B5 --> R["B6 Audit: Python master check + ONE independent zero-context checker"]
     R --> FIX["Fix findings"]
@@ -203,7 +208,7 @@ flowchart TD
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-    class B1,B1B,B1C,B1D,B2,B3,B5,R,R2,FIX,PG cBase
+    class B1,B1B,B1C,B1D,B2,B2B,B3,B5,R,R2,FIX,PG cBase
     class G4,G5,G6 cGate
     class M cOut
 ```
@@ -242,7 +247,7 @@ flowchart LR
 | A10 Channel setup | 10 channel names checked for overlap, a keyword-based description, logo and banner prompts, a video timeline |
 | B1b Topic scoring | topics and competitor videos ranked by Outlier and VPH |
 | B1d Keyword check | monthly searches, competition and Overall score for every video's keyword, before the order |
-| B2 to B8 Master prompt | a question form with measured competitor values, the master's structure, a CTA matrix, a rule-matrix template and a ready prompt for generating a per-channel Python checker with a self-test, an SEO section |
+| B2 to B8 Master prompt | a question form with measured competitor values, an optional explained form for your own identity decisions (B2b), the master's structure, a CTA matrix, a rule-matrix template and a ready prompt for generating a per-channel Python checker with a self-test, an SEO section |
 
 ## Helper scripts
 
