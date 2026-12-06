@@ -8,74 +8,19 @@
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 
-**Contents:** [Two modes](#two-modes-quick-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [Three analyses](#three-analyses-understand-quick-master-draft-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
-## What's new in v2.3.0
+## What's new in v2.4.0
 
-- **Your own identity decisions go into the master too.** A 12-question form written for a complete beginner (`reference/identity-questions.json`) asks about tone, narrator voice, visual style, colours, subtitles, a fixed character and place, thumbnails, things you never do, opening and closing signature, music and the channel name. Each question says what it is, gives an example and says why it matters; "Help me choose" gets 3 suggestions. The answers form a separate section of the master. Optional, and the gate does not check it.
-
-## What's new in v2.2.1
-
-- **Optional section for our own additions and clashes.** The pattern list may end with rules of our own that the competitor does not have, and with clashes between our own rules. If there are none the section says "none"; nothing is required and the gate does not check it.
-
-## What's new in v2.2.0
-
-- **No pattern gets lost.** A mandatory flow for both modes: every analysis step writes its findings into one pattern question list, nothing is eliminated before you are asked, and the master is written only from your answers.
-- **Choose-and-fill forms, built by code.** One section at a time, with Take / Merge / Skip buttons, a note field, a counter and "Copy result". Python builds the form from the list, so the model never writes it by hand; any tidying of the list goes to the cheapest model and Python checks the result. The next section is not sent before the answer is recorded.
-- **A Python gate.** `check_pattern_coverage.py` fails while a row is unanswered, an accepted row is missing from the master or a skipped row leaked into it.
-- **Quick mode has no cap on rule candidates**, and the earlier one-page yes/no form is replaced by the section forms.
-- **B1d: a keyword check before any video order.** Every video's keyword is checked on the vidIQ web screen in Chrome, confirming that no credits were lost, before an order is presented.
-- **The master is never proposed early.** While one step or sub-step of a deep analysis is unfinished, the skill suggests that step instead.
-
-## What's new in v2.1.0
-
-- **A14: rules and patterns as soon as the analysis is finished.** The assistant measures the competitor's videos with Python (the skill asks for all of them; the data script collects the 15 most and 3 least viewed unless you raise `--count`), makes three lists (rules we take, gaps, what we add to stand out), gets your approval on the rule table, writes the rules into the master and the Python checker, and has the master checked once. After that the competitor is not analyzed again for every video, and a fit score comes only from the Python checker generated for your channel.
-- **Python first in the check budget:** anything measurable is checked by Python, an agent looks only at what cannot be measured.
-
-## What's new in v2.0.1
-
-- **A check budget for the deep mode.** Every job gets one chain: a small tool does it, ONE independent check by a different low-level tool, and the main session's final check once. A new check round opens only for a critical finding, non-critical findings go to a "later" list, a revision of the master does not get its own audit, and after 2 independent checks with a critical finding still open the skill stops and asks you. This stops the long chains of repeated checks.
-
-## What's new in v2.0.0
-
-- **One skill, two modes, chosen first.** The workflow now starts by asking: quick analysis (about 30-40 minutes) or deep analysis? Quick mode fetches the 15 most viewed videos, measures them with code, has ONE agent read them, gives you a one-page yes/no form and writes only your approved rules into the master. Deep mode is the full workflow described below. You can move from quick to deep at any time without starting over; the data already collected is kept.
-- **Two new helper scripts** for quick mode: `measure_title_duration.py` (title patterns, durations and views) and `make_quick_form.py` (the yes/no/note form).
-- **Deep mode brought up to date:** a ranked candidate list you choose from (A1b), common and different features across channels (A2d), measurement traps (A2e), the 7 main art-style clusters of thumbnails (A5c), Gemini usage lessons (A5e), a final scan of the master against the analysis (A13), a model rule (small tool does, a different tool checks, the strongest model only with your approval), a rule that the master is not written until the analysis is complete, a credit-free keyword route, and a closeness scan against the competitor.
-
-## What's new in v1.3.1
-
-- **A5 verification step.** After the thumbnail analysis, a small Claude model compares at least 8 thumbnails with the real images, the strong model recomputes counts and checks the date order, findings are written as observations with a support level, and color codes are not turned into rules.
-
-## What's new in v1.3.0
-
-- **Thumbnail analysis grows to 20 items (A5).** Gemini inspects the thumbnails in detail, a small Claude model spot-checks, and the analysis adds a hand test, a text test, a table of measurable fields, a chronological style-repetition analysis and a title-to-thumbnail-text mapping table that yields formulas for deriving thumbnail text from a title.
-- **Producing your own thumbnails from the report (A5b).** Gemini designs at least 6 concepts, the strong model checks them, ChatGPT produces them in one conversation, and nothing is decided before the user has seen it and done the hand test.
-
-## What's new in v1.2.0
-
-- **Rules from the minute-by-minute analysis (A6d).** A mandatory step before the master is written: every finding is sorted into three boxes (already in the master and confirmed, disproved, a new mechanism), the user picks which rule candidates to keep, only the mechanism is taken (never the competitor's visuals or wording), and approved rules go into the master with tags.
-
-## What's new in v1.1.0
-
-- **Minute-by-minute video analysis (A6c).** Watch the competitor's most viewed video locally with Gemini CLI (no vidIQ needed): the video is downloaded at 480p, split into pieces of about 4:20, and each piece is turned into a table of time, narration, on-screen content and transition. A three-tier check (frame comparison, sound measured by code, a full read by the strong model) guards it, and the known limits are written down.
-
-## Two modes: quick or deep
-
-The skill asks you first and waits for your answer before it collects anything.
-
-| | Quick | Deep |
-|---|---|---|
-| Time | about 30-40 minutes | the full workflow |
-| Data | the 15 most viewed videos | the 15 most viewed and 3 least viewed, plus thumbnails, scripts, video watching |
-| Reading | ONE agent, checked by a different tool | identity card, 20-item thumbnail analysis, minute-by-minute video watching, reading level, CTAs, language gap, topic scoring |
-| You decide with | Take / Merge / Skip forms with notes, one section at a time | the same forms for every pattern, plus approval gates at every major step |
-| Ends with | a master written from your answers, checked by the pattern gate | an audited master prompt (one independent audit, a second check only for a critical finding) and the channel setup |
-
-Not sure? Start with quick; it is cheap and shows whether a deeper look is worth it. If you say "go deep" later, the data already collected is reused.
+- **Three analyses instead of two.** Understand the competitor fast (about 15 minutes, a summary, no questions), a quick master draft (about 30-40 minutes) or deep. You can move up at any time and the collected data is reused.
+- **No pattern gets lost.** Every analysis step writes its findings into one pattern question list, nothing is eliminated before you are asked, and the master is written only from your answers. Choose-and-fill forms are built by code, one section at a time, and a Python gate checks that every answered row reached the master.
+- **Your own identity decisions (optional B2b).** A 12-question form written for a complete beginner asks about tone, voice, colours, characters and more; they live in a separate section of the master.
+- **Works without Gemini or ChatGPT.** They are optional helpers. Without them a small Claude model reads and the strong model checks; the quick modes add one video look at the most viewed video, with an on-screen warning about what is missing and a low token budget.
+- Earlier versions: see the GitHub Releases page.
 
 ## Why this exists
 
-Studying a competitor channel by hand means opening dozens of videos, copying titles into a sheet, guessing at thumbnails and writing a prompt from memory. Worse, if you scan before you understand the channel, you collect the wrong competitors (in a trial on a physics explainer channel, school and exam channels were counted as rivals because the channel was mistaken for a lesson channel). This skill fixes that order: in deep mode it identifies the channel first; in both modes it collects the data itself, measures what can be counted, and only then derives the questions for your master prompt.
+Studying a competitor channel by hand means opening dozens of videos, copying titles into a sheet, guessing at thumbnails and writing a prompt from memory. Worse, if you scan before you understand the channel, you collect the wrong competitors (in a trial on a physics explainer channel, school and exam channels were counted as rivals because the channel was mistaken for a lesson channel). This skill fixes that order: in deep mode it identifies the channel first; in every mode it collects the data itself, measures what can be counted, and only then derives the questions for your master prompt.
 
 | By hand | With this skill |
 |---|---|
@@ -104,26 +49,29 @@ These are the author's own rules, found by running this analysis on real channel
 
 ## How it works
 
-The skill always starts by asking you one question and waits for your answer: **quick or deep?** Purple diamonds are your decisions and approval gates: nothing moves on without your answer. A green diamond is an automatic check.
+The skill always starts by asking you one question and waits for your answer: **understand fast, quick master draft or deep?** Purple diamonds are your decisions and approval gates: nothing moves on without your answer. A green diamond is an automatic check.
 
 ### Step 0: choose the mode
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
 flowchart TD
-    S0["Start: you give a competitor link and the channel language"] --> Q{"Quick (about 30-40 minutes) or deep?"}
-    Q -- "quick" --> QM["Quick mode: 6 steps, ends with a master written from your answers"]
+    S0["Start: you give a competitor link and the channel language"] --> Q{"Understand fast, quick master draft or deep?"}
+    Q -- "understand fast" --> UM["Steps 1 to 3 and 3b: data, code measurements, ONE reading, ONE video look, one-page summary"]
+    Q -- "quick master draft" --> QM["Quick mode: 6 steps, ends with a master written from your answers"]
     Q -- "deep" --> DM["Deep mode: part A, then part B"]
+    UM -- "you say: I want a master draft" --> QM
     QM -- "you say: go deep" --> DM
+    UM --> OUTU["understanding.md, no questions and no master"]
     QM --> OUTQ["Master with only the rules you accepted"]
     DM --> OUTD["Audited master prompt and channel setup"]
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-    class S0,QM,DM cBase
+    class S0,UM,QM,DM cBase
     class Q cGate
-    class OUTQ,OUTD cOut
+    class OUTU,OUTQ,OUTD cOut
 ```
 
 ### Quick mode: about 30-40 minutes
@@ -133,7 +81,8 @@ flowchart TD
 flowchart TD
     Q1["1 Fetch data by script: the 15 most viewed videos, transcripts, thumbnails"] --> Q2["2 Measure with code: identity, genre curve, title patterns, durations"]
     Q2 --> Q3["3 ONE agent reads: common and different features, why it worked, all rule candidates"]
-    Q3 --> Q4["4 Section forms built by code: Take, Merge, Skip or a note"]
+    Q3 --> Q3B["3b ONE video look at the most viewed video"]
+    Q3B --> Q4["4 Section forms built by code: Take, Merge, Skip or a note"]
     Q4 --> G{"You decide and paste the result"}
     G --> Q5["5 The strong model writes only your accepted rows into the master"]
     Q5 --> Q6["6 Pattern gate, ONE independent check by a different tool, then a final check by code"]
@@ -144,7 +93,7 @@ flowchart TD
     classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
-    class Q1,Q2,Q3,Q4,Q5,Q6 cBase
+    class Q1,Q2,Q3,Q3B,Q4,Q5,Q6 cBase
     class G cGate
     class OUT cOut
     class CHECK cTool
@@ -307,8 +256,8 @@ Or download the folder and place it at `~/.claude/skills/youtube-automation-comp
 
 ## Example prompts
 
-- "Analyze this competitor: https://www.youtube.com/@channel" (the skill asks: quick or deep?)
-- "Quick analysis of this competitor."
+- "Analyze this competitor: https://www.youtube.com/@channel" (the skill asks: understand fast, quick master draft or deep?)
+- "Understand this competitor fast." or "Quick master draft of this competitor."
 - "New channel analysis, then prepare a master prompt from it."
 - "Which language has a gap for this channel's format?"
 - "Score my topic list by Outlier and VPH against this competitor."
@@ -317,8 +266,9 @@ Or download the folder and place it at `~/.claude/skills/youtube-automation-comp
 
 ```text
 You:    Analyze this competitor: https://www.youtube.com/@channel
-Claude: Quick analysis (about 30-40 minutes) or deep analysis? Not sure? Start
-        with quick, you can go deep later without fetching again.
+Claude: Understand fast (about 15 minutes), quick master draft (30-40
+        minutes) or deep? Not sure? Start with understand fast; you can move
+        up later without fetching again.
 You:    Deep.
 Claude: First the identity card, before any scan. I fetched the most viewed
         video's transcript with NotebookLM, read it, and measured it with code:
@@ -341,7 +291,11 @@ Claude: Collecting the 15 most viewed and 3 least viewed videos now. When the
 
 **Does it copy the competitor?** No. The competitor's text, sentences and visuals are never copied one to one; its method and style are understood and applied in your own work. Style and palette direction can be followed, but no one-to-one image or text is produced, and the skill tells you about the risk of resembling one competitor too closely.
 
-**Quick or deep?** The skill asks first. Quick takes about 30-40 minutes and ends with a master written from your answers; deep is the full workflow. You can switch from quick to deep later and the collected data is reused.
+**Which analysis?** The skill asks first. "Understand fast" takes about 15 minutes and ends with a summary; "quick master draft" takes about 30-40 minutes and ends with a master written from your answers; deep is the full workflow. You can move up later and the collected data is reused.
+
+**Do I need Gemini or ChatGPT?** No. They are optional helpers that save Claude tokens. Without them a small Claude model does the reading and the strong model checks it; in the quick modes there is one video look at the competitor's most viewed video (deep mode keeps its minute-by-minute watching with Gemini); if there is no Gemini the skill says on screen what will be missing (motion and transition type, sound effects and music type, whether the voice is synthetic) and asks whether Claude should look at the one most viewed video through at most 3 contact sheets (108 frames, each read once, a 4th only with your explicit yes, cut counts and loudness measured by code) or whether you would rather install Gemini first; the result file starts with the same warning.
+
+**Does it work with only Gemini or ChatGPT?** No. It is a skill for Claude Code. The Python scripts and the prompts in `reference/ready-made-prompts.md` can be used by hand in any assistant, but the workflow itself needs Claude Code.
 
 **Can I skip the master prompt?** Yes. Part A (the analysis) stands on its own; part B (the master prompt) starts when you approve the rules list.
 
