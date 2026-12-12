@@ -10,6 +10,10 @@
 
 **Contents:** [Three analyses](#three-analyses-understand-quick-master-draft-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
+## What's new in v2.5.0
+
+- **Deep thumbnail analysis in the deep mode (A5d).** Gemini reads every competitor thumbnail field by field, a second model checks at least 42 of them (all when there are fewer) against the real images, styles are grouped into 7 clusters, and an optional, statistically checked test asks whether any style really relates to views. New: `reference/thumbnail-deep-analysis.md` and `scripts/read_thumbnails.py`.
+
 ## What's new in v2.4.0
 
 - **Three analyses instead of two.** Understand the competitor fast (about 15 minutes, a summary, no questions), a quick master draft (about 30-40 minutes) or deep. You can move up at any time and the collected data is reused.
@@ -200,7 +204,7 @@ flowchart LR
 
 ## Helper scripts
 
-The skill ships nine scripts in `scripts/`. Run them with `python -I -X utf8`.
+The skill ships ten scripts in `scripts/`. Run them with `python -I -X utf8`.
 
 | Script | What it does |
 |---|---|
@@ -212,6 +216,7 @@ The skill ships nine scripts in `scripts/`. Run them with `python -I -X utf8`.
 | `make_section_form.py` | Builds the HTML form of one section of the pattern question list (without a section number it lists the sections and question counts) and compares the row count; has a `--selftest` |
 | `make_quick_form.py` | The form builder: option buttons (default Take / Merge / Skip, set with `options`), a note field per row, an answered counter, "Copy result" with the row ids, choices kept in the browser |
 | `check_pattern_coverage.py` | The gate: every listed row answered (Take, Merge, Note, Skip), every accepted row tagged `[PR-<No>]` in the master, no skipped row tagged; has a `--selftest` |
+| `read_thumbnails.py` | Gemini reads all competitor thumbnails in detail, in batches of 6 with at most 2 parallel jobs and retries; `--dry-run` shows the batch plan |
 | `measure_reading_level.py` | On the punctuated transcript: sentence-length ratios, average and longest sentence, unique-word ratio, repeated words and an approximate readability formula (Flesch for English, Wiener Sachtextformel for German) |
 
 Example:
@@ -224,8 +229,9 @@ python -I -X utf8 scripts/check_pattern_coverage.py pattern-list.md decisions.md
 
 ## Reference
 
-Two long-form files in `reference/` hold the working method behind the skill:
+Three long-form files in `reference/` hold the working method behind the skill:
 
+- [reference/thumbnail-deep-analysis.md](reference/thumbnail-deep-analysis.md): the deep thumbnail analysis (step A5d).
 - [reference/method-and-rules.md](reference/method-and-rules.md): the philosophy, the standard questions, what to collect, the thumbnail detail list (the skill extends it to 20 items), the CTA rules, how to validate a master's rules against the competitor, the common mistakes and the reasons behind each rule.
 - [reference/ready-made-prompts.md](reference/ready-made-prompts.md): the prompts the author really used, for running the steps by hand or in another assistant.
 
@@ -293,7 +299,7 @@ Claude: Collecting the 15 most viewed and 3 least viewed videos now. When the
 
 **Which analysis?** The skill asks first. "Understand fast" takes about 15 minutes and ends with a summary; "quick master draft" takes about 30-40 minutes and ends with a master written from your answers; deep is the full workflow. You can move up later and the collected data is reused.
 
-**Do I need Gemini or ChatGPT?** No. They are optional helpers that save Claude tokens. Without them a small Claude model does the reading and the strong model checks it; in the quick modes there is one video look at the competitor's most viewed video (deep mode keeps its minute-by-minute watching with Gemini); if there is no Gemini the skill says on screen what will be missing (motion and transition type, sound effects and music type, whether the voice is synthetic) and asks whether Claude should look at the one most viewed video through at most 3 contact sheets (108 frames, each read once, a 4th only with your explicit yes, cut counts and loudness measured by code) or whether you would rather install Gemini first; the result file starts with the same warning.
+**Do I need Gemini or ChatGPT?** No. They are optional helpers that save Claude tokens. Without them a small Claude model does the reading and the strong model checks it; in the quick modes there is one video look at the competitor's most viewed video (deep mode keeps its minute-by-minute watching with Gemini); if there is no Gemini the skill says on screen what will be missing (motion and transition type, sound effects and music type, whether the voice is synthetic) and asks whether Claude should look at the one most viewed video through at most 3 contact sheets (108 frames, each read once, a 4th only with your explicit yes, cut counts and loudness measured by code) or whether you would rather install Gemini first; the result file starts with the same warning. One exception: the deep thumbnail step (A5d) needs Gemini; without it that step is marked "not measured".
 
 **Does it work with only Gemini or ChatGPT?** No. It is a skill for Claude Code. The Python scripts and the prompts in `reference/ready-made-prompts.md` can be used by hand in any assistant, but the workflow itself needs Claude Code.
 
