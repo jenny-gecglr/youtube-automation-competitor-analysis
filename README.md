@@ -14,17 +14,7 @@
 
 - **A script for the video watching step.** `scripts/watch_video.py` cuts a local video into pieces, lets Gemini (`agy`) watch them and writes one timeline with real times; run it again and only the missing pieces are sent. `scripts/check_frames.py` puts frames next to the rows so you can check them. Gemini stays optional.
 
-## What's new in v2.5.0
-
-- **Deep thumbnail analysis in the deep mode (A5d).** Gemini reads every competitor thumbnail field by field, a second model checks at least 42 of them (all when there are fewer) against the real images, styles are grouped into 7 clusters, and an optional, statistically checked test asks whether any style really relates to views. New: `reference/thumbnail-deep-analysis.md` and `scripts/read_thumbnails.py`.
-
-## What's new in v2.4.0
-
-- **Three analyses instead of two.** Understand the competitor fast (about 15 minutes, a summary, no questions), a quick master draft (about 30-40 minutes) or deep. You can move up at any time and the collected data is reused.
-- **No pattern gets lost.** Every analysis step writes its findings into one pattern question list, nothing is eliminated before you are asked, and the master is written only from your answers. Choose-and-fill forms are built by code, one section at a time, and a Python gate checks that every answered row reached the master.
-- **Your own identity decisions (optional B2b).** A 12-question form written for a complete beginner asks about tone, voice, colours, characters and more; they live in a separate section of the master.
-- **Works without Gemini or ChatGPT.** They are optional helpers. Without them a small Claude model reads and the strong model checks; the quick modes add one video look at the most viewed video, with an on-screen warning about what is missing and a low token budget.
-- Earlier versions: see the GitHub Releases page.
+Earlier versions: see the GitHub Releases page.
 
 ## Why this exists
 
