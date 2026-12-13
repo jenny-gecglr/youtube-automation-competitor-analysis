@@ -8,7 +8,11 @@
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 
-**Contents:** [Three analyses](#three-analyses-understand-quick-master-draft-or-deep) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+
+## What's new in v2.6.0
+
+- **A script for the video watching step.** `scripts/watch_video.py` cuts a local video into pieces, lets Gemini (`agy`) watch them and writes one timeline with real times; run it again and only the missing pieces are sent. `scripts/check_frames.py` puts frames next to the rows so you can check them. Gemini stays optional.
 
 ## What's new in v2.5.0
 
@@ -204,7 +208,7 @@ flowchart LR
 
 ## Helper scripts
 
-The skill ships ten scripts in `scripts/`. Run them with `python -I -X utf8`.
+The skill ships fourteen scripts in `scripts/`. Run them with `python -I -X utf8`.
 
 | Script | What it does |
 |---|---|
@@ -218,6 +222,10 @@ The skill ships ten scripts in `scripts/`. Run them with `python -I -X utf8`.
 | `check_pattern_coverage.py` | The gate: every listed row answered (Take, Merge, Note, Skip), every accepted row tagged `[PR-<No>]` in the master, no skipped row tagged; has a `--selftest` |
 | `read_thumbnails.py` | Gemini reads all competitor thumbnails in detail, in batches of 6 with at most 2 parallel jobs and retries; `--dry-run` shows the batch plan |
 | `measure_reading_level.py` | On the punctuated transcript: sentence-length ratios, average and longest sentence, unique-word ratio, repeated words and an approximate readability formula (Flesch for English, Wiener Sachtextformel for German) |
+| `watch_video.py` | Cuts a local video into pieces, has Gemini watch each one and merges the answers into `timeline.md` with real times; keeps finished pieces and resumes |
+| `check_frames.py` | Pulls frames at timeline times into a table with an empty "Correct?" column |
+| `model_jobs.py` | The job runner behind `watch_video.py`: parallel limit, staggered starts, retries, log (imported by it, no command of its own) |
+| `selftest_watch_video.py` | Self-test of the watcher and the frame check on a generated test video with a stand-in model; nothing is uploaded |
 
 Example:
 
@@ -226,6 +234,17 @@ python -I -X utf8 scripts/fetch_competitor_data.py https://www.youtube.com/@chan
 python -I -X utf8 scripts/make_section_form.py pattern-list.md 1 form-section-1.html
 python -I -X utf8 scripts/check_pattern_coverage.py pattern-list.md decisions.md master.txt
 ```
+
+## Watching a local video
+
+A transcript does not show how often the picture changes, what is on screen or when the music comes in. Steps A6b, A6c and the quick modes' video look (3b) use these two scripts:
+
+```bash
+python -I -X utf8 scripts/watch_video.py video.mp4 work --subject "an English science explainer"
+python -I -X utf8 scripts/check_frames.py video.mp4 work
+```
+
+The first command needs `ffmpeg` and a signed-in `agy`, and uploads the pieces to Google under your account. It writes `work/timeline.md`; the second writes `work/check/CHECK.md` with the frames. Treat a row as unchecked until you have compared it with the video. Without Gemini the workflow goes on as described in the FAQ.
 
 ## Reference
 
