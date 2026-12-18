@@ -1,6 +1,6 @@
 # YouTube Research Kit
 
-<img src="assets/banner.jpg" alt="YouTube Research Kit: YouTube automation competitor analysis" width="770">
+<img src="assets/banner-research-kit.jpg" alt="YouTube Research Kit: YouTube automation competitor analysis" width="770">
 
 **Build a faceless YouTube automation channel from the ground up.**
 
