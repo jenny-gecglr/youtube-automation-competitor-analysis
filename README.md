@@ -1,16 +1,22 @@
-# YouTube Automation Competitor Analysis
+# YouTube Research Kit
 
-![YouTube Automation Competitor Analysis](assets/banner.jpg)
+<img src="assets/banner.jpg" alt="YouTube Research Kit: YouTube automation competitor analysis" width="770">
 
-> Build a faceless YouTube automation channel from the ground up. One end-to-end workflow takes you from a competitor's link to a channel setup, an audited master prompt and the script of your first video. A script collects the data, cheap tools do the heavy reading, and every cheap-tool job is checked by code or by an independent strong-model pass, with unchecked claims labeled as such.
+**Build a faceless YouTube automation channel from the ground up.**
 
 *Claude Code skill, with Python helper scripts*
+
+YouTube Research Kit is everything in this repository: the YouTube automation competitor analysis workflow below (that is the repository name) and standalone tools you can use without it, for counting a channel (`scripts/channel-xray`), recording your decisions (`scripts/decision-forms`) and reading images (`scripts/read_images.py`).
+
+One end-to-end workflow takes you from a competitor's link to a channel setup, an audited master prompt and the script of your first video. A script collects the data, cheap tools do the heavy reading, and every cheap-tool job is checked by code or by an independent strong-model pass, with unchecked claims labeled as such.
+
+**Needs:** Python 3 for the demo below (standard library only). The full skill adds Claude Code, `yt-dlp`, Pillow and the services listed in [Requirements](#requirements).
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 
-**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
 ## See it in a minute
 
@@ -65,7 +71,11 @@ The same folder carries the whole chain for this invented channel, down to a scr
 | Master with `[PR-<No>]` tags | `master.txt` | `python -I -B -X utf8 scripts/check_pattern_coverage.py examples/demo-channel/pattern_list.md examples/demo-channel/decisions.md examples/demo-channel/master.txt` prints `RESULT: PASSED` |
 | Original script piece | `script-excerpt.md` | written from `master.txt`; shares no run of 4 words with the transcripts |
 
-## What's new in v2.7.0
+## What's new in v2.8.0
+
+- **Channel report in one command, a generic decision form with answer recording, generic image reading.** `scripts/channel-xray/report.py` prints one Markdown report of a channel's titles, lengths, views against age and transcripts; `scripts/decision-forms/` builds a form from any Markdown table, records the pasted answers into a decisions table and checks coverage; `scripts/read_images.py` has a model CLI describe any images with your own prompt. The channel report and the decision forms each come with their own self-test and example. See [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading).
+
+### v2.7.0
 
 - **A demo data pack you can run in a minute.** `examples/demo-channel/` is an invented channel in the exact format the fetch script writes, with the real outputs of the measuring scripts and a real pattern-question form. No API key, account or network needed.
 
@@ -255,7 +265,7 @@ flowchart LR
 
 ## Helper scripts
 
-The skill ships fourteen scripts in `scripts/`. Run them with `python -I -X utf8`.
+The skill ships twenty-seven scripts: fifteen in `scripts/`, seven in `scripts/channel-xray/` and five in `scripts/decision-forms/`. Run them with `python -I -X utf8`.
 
 | Script | What it does |
 |---|---|
@@ -273,6 +283,19 @@ The skill ships fourteen scripts in `scripts/`. Run them with `python -I -X utf8
 | `check_frames.py` | Pulls frames at timeline times into a table with an empty "Correct?" column |
 | `model_jobs.py` | The job runner behind `watch_video.py`: parallel limit, staggered starts, retries, log (imported by it, no command of its own) |
 | `selftest_watch_video.py` | Self-test of the watcher and the frame check on a generated test video with a stand-in model; nothing is uploaded |
+| `read_images.py` | Has a model CLI (default `agy`) describe any images with a prompt file you give (`--prompt`), in batches of 6, through `model_jobs.py`; merges the answers into `images.json` and lists the images left without a description |
+| `channel-xray/fetch_channel.py` | Collects a channel's most and least viewed videos with yt-dlp: titles, views, dates, lengths, descriptions and subtitle text, in the folder layout `report.py` reads |
+| `channel-xray/measure_titles.py` | Title patterns, first words, video lengths and the most viewed titles of a data folder or a plain list of titles |
+| `channel-xray/measure_age_curve.py` | Views per day against age, the newer-to-older ratio, a rank correlation and the share of the top video |
+| `channel-xray/measure_transcript.py` | Pronoun rates, marker rates per 1000 words, call-to-action positions and the opening words of a transcript; `--markers` takes your own word lists |
+| `channel-xray/report.py` | Runs the three measurements on one data folder and prints one Markdown report (`--out`, `--json`) |
+| `channel-xray/xray_lib.py` | Shared helpers of the channel scripts (imported, no command of its own) |
+| `channel-xray/selftest.py` | Self-test of the channel scripts with a stand-in for yt-dlp; no network |
+| `decision-forms/make_form.py` | Builds a choose-and-fill HTML form from any Markdown table whose first column is `No` or `ID`, or from JSON; `--section N`, `--all`, `--options` |
+| `decision-forms/record_answers.py` | Writes the result text copied from a `make_form.py`, `make_section_form.py` or `make_quick_form.py` form into a `\| No \| Topic \| Answer \| Note \|` decisions table; replaces a row that was answered again |
+| `decision-forms/check_coverage.py` | A general coverage gate: every row answered, accepted rows tagged in the result files, rejected rows not (`--tag`, default `D`) |
+| `decision-forms/decision_lib.py` | Shared helpers of the form scripts (imported, no command of its own) |
+| `decision-forms/selftest.py` | Self-test of the form scripts on files it builds in a temporary folder |
 
 Example:
 
@@ -292,6 +315,67 @@ python -I -X utf8 scripts/check_frames.py video.mp4 work
 ```
 
 The first command needs `ffmpeg` and a signed-in `agy`, and uploads the pieces to Google under your account. It writes `work/timeline.md`; the second writes `work/check/CHECK.md` with the frames. Treat a row as unchecked until you have compared it with the video. Without Gemini the workflow goes on as described in the FAQ.
+
+## Channel report, decision forms and image reading
+
+The workflow above runs without these three tool sets; they are extra routes. They need only the Python standard library, except `fetch_channel.py`, which needs `yt-dlp`, and `read_images.py`, which needs a model CLI.
+
+**Channel report in one command (quick mode, steps 1 and 2).** `report.py` runs the title, views-against-age and transcript measurements on one data folder and prints a single report. `examples/channel-xray/` is an invented baking channel in the layout it reads:
+
+```
+python -I -X utf8 scripts/channel-xray/report.py examples/channel-xray
+```
+
+prints (first lines shown):
+
+```text
+# Channel X-ray
+
+Data fetched on 2026-12-01: 9 videos listed, 9 with details.
+
+## Titles and lengths
+
+9 titles, 7.1 words and 36.1 characters on average, 0 over 70 characters.
+```
+
+For a real channel, `python -I -X utf8 scripts/channel-xray/fetch_channel.py https://www.youtube.com/@channel data/channel` writes that layout and `report.py data/channel --out data/channel/report.md` saves the report. `report.py` also reads a folder written by `fetch_competitor_data.py`: video folders named `<rank>_<views>_<id>`, the length in `duration_sec` and the titles in `titles.txt`. On the demo channel, `python -I -X utf8 scripts/channel-xray/report.py examples/demo-channel` counts 33 titles, gives `Video length in minutes: shortest 5.3, median 11.9, longest 16.2.` and measures the transcripts of the 3 most viewed videos. In quick mode the main route stays `fetch_competitor_data.py` with the `measure_*.py` scripts (thumbnails and NotebookLM transcripts come only from there); `report.py` is the one-command count next to it.
+
+**Recording the decisions (mandatory flow, item 5).** `make_form.py` reads the repo's pattern list as it is, because its first column is `No`:
+
+```
+python -I -X utf8 scripts/decision-forms/make_form.py examples/demo-channel/pattern_list.md --section 1 -o form-section-1.html
+```
+
+```text
+wrote form-section-1.html: 10 rows, options Take/Merge/Skip
+```
+
+The result text this form copies has one line per row, such as `A4-1) How long are the titles? => Take`. `record_answers.py` writes those lines into the `| No | Topic | Answer | Note |` table of `decisions.md` without a model retyping them, and `check_pattern_coverage.py` reads that table. A row with only a note is recorded as `Note`. With the example answers in `examples/decision-forms/`:
+
+```
+python -I -X utf8 scripts/decision-forms/record_answers.py examples/decision-forms/pasted.txt decisions.md
+python -I -X utf8 scripts/decision-forms/check_coverage.py examples/decision-forms/questions.md decisions.md examples/decision-forms/style-rules.txt
+```
+
+```text
+recorded 3 answer(s) in decisions.md
+rows listed: 5, result files: 1
+not asked or not answered: 2  B1, B2
+accepted but not in the result files: 1  S3
+RESULT: FAIL
+```
+
+The FAIL is expected: only the first section of the example was answered. `record_answers.py` also reads the result that the forms of `make_section_form.py` and `make_quick_form.py` copy, such as `A4-1) A4-1. How long are the titles?: Take`. Only `Take`, `Merge`, `Skip`, `Note` or `NOT ANSWERED` after the last colon count as the answer, so a colon inside the question stays in the topic. A row left as `NOT ANSWERED` with a note is recorded as `Note`. Built from the section form of `examples/demo-channel/pattern_list.md` and answered like `examples/demo-channel/decisions.md`, the 10 copied lines go through `record_answers.py` and then `check_pattern_coverage.py` with `examples/demo-channel/master.txt` ends with `RESULT: PASSED`.
+
+**Reading any images.** `read_thumbnails.py` keeps its thumbnail prompt for A5d. `read_images.py` takes any images and a prompt file of your own, and each answer must be a JSON array with one object per file:
+
+```
+python -I -X utf8 scripts/read_images.py work images/ --prompt my-prompt.txt
+```
+
+It uses `agy` by default (`--cli` for another program), sends the images to that service under your account, and runs again from where it stopped.
+
+**Self-tests.** `python -I -B -X utf8 scripts/channel-xray/selftest.py` ends with `SELFTEST OK 34/34` and `python -I -B -X utf8 scripts/decision-forms/selftest.py` with `SELFTEST OK 50/50`.
 
 ## Reference
 
