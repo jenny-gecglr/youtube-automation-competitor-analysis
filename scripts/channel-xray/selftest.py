@@ -15,6 +15,9 @@ import tempfile
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import measure_transcript  # noqa: E402
+import xray_lang  # noqa: E402
 
 STAND_IN = r'''
 import json, sys
@@ -122,6 +125,63 @@ def main():
         custom = write(tmp, "m.json", json.dumps({"markers": {"hype": ["examination"]}}))
         case("custom markers replace a list", run("measure_transcript.py", text, "--markers", custom), 0, '"hype": 144.9')
         case("bad marker file", run("measure_transcript.py", text, "--markers", write(tmp, "bad.json", "{")), 2, "not valid JSON")
+
+        # other languages: 80 filler words that match no list, then the words under test
+        tr_caps = write(tmp, "tr1.txt", "kedi yavru sütü içer " * 20 + "HİÇ DÜŞÜNDÜNÜZ MÜ NASIL OLUYOR DA")
+        case("turkish capitals: I is read as ı and İ as i", run("measure_transcript.py", tr_caps, "--lang", "tr"), 0,
+             '"language": "tr"', '"question_words": 23.3')
+        case("wrong language finds nothing", run("measure_transcript.py", tr_caps), 0,
+             '"language": "en"', '"question_words": 0.0')
+        tr_calls = write(tmp, "tr2.txt", "kedi yavru sütü içer " * 20 + "lütfen abone olun yorumlarda yazın")
+        case("turkish endings: abone olun is a subscribe call", run("measure_transcript.py", tr_calls, "--lang", "tr"),
+             0, '"subscribe": [\n   95\n  ]')
+        case("turkish endings: yorumlarda is a comment call", run("measure_transcript.py", tr_calls, "--lang", "tr"),
+             0, '"comment": [\n   98\n  ]')
+        case("english lists miss the turkish call", run("measure_transcript.py", tr_calls), 0, '"subscribe": []')
+        pt = write(tmp, "pt.txt", "gato mansinho dorme calmo " * 20 + "por favor inscreva-se e deixe seu like")
+        case("portuguese: inscreva-se and a like call", run("measure_transcript.py", pt, "--lang", "pt-BR"), 0,
+             '"language": "pt-BR"', '"subscribe": [\n   94\n  ]', '"like": [\n   97\n  ]')
+        case("portuguese code in other spellings", run("measure_transcript.py", pt, "--lang", "pt"), 0, '"language": "pt-BR"')
+        es = write(tmp, "es.txt", "gato tranquilo duerme quieto " * 20 + "por favor suscríbete y dale like")
+        case("spanish: accented suscríbete and a like call", run("measure_transcript.py", es, "--lang", "es"), 0,
+             '"language": "es"', '"subscribe": [\n   95\n  ]', '"like": [\n   98\n  ]')
+        case("unknown language stops", run("measure_transcript.py", es, "--lang", "xx"), 2, "unknown language 'xx'",
+             "en, tr, pt-BR, es")
+        truth("every language has the same lists as English",
+              all(sorted(lang["markers"]) == sorted(xray_lang.ENGLISH["markers"])
+                  and sorted(lang["calls_to_action"]) == sorted(xray_lang.ENGLISH["calls_to_action"])
+                  and sorted(lang["pronouns"]) == ["I", "we", "you"] and lang["stop"] and lang["name"]
+                  for lang in xray_lang.LANGUAGES.values()))
+        truth("no word list entry is empty, upper case or has a stem under 4 letters",
+              all(w == w.lower() and w.strip() and not (w.endswith("*") and len(w.rstrip("*")) < 4 and " " not in w)
+                  for lang in xray_lang.LANGUAGES.values()
+                  for group in (list(lang["markers"].values()) + list(lang["calls_to_action"].values()))
+                  for w in group))
+        def found(code, group, name, spoken):
+            language = xray_lang.get(code)
+            return len(measure_transcript.hits(xray_lang.lower(spoken, language), language[group][name]))
+        truth("common look-alike words are not counted as calls or markers",
+              [found("tr", "calls_to_action", "comment", "rüya yorumu ve yorumlamak"),
+               found("tr", "markers", "tied_to_now", "bugün size anlatacağım"),
+               found("tr", "calls_to_action", "like", "like atmosfer"),
+               found("pt-BR", "markers", "question_words", "e se tornou"),
+               found("pt-BR", "calls_to_action", "next_video", "no próximo ano"),
+               found("pt-BR", "calls_to_action", "comment", "comentou que"),
+               found("es", "calls_to_action", "comment", "comentó que"),
+               found("es", "markers", "story_and_history", "una vez que")] == [0] * 8)
+        truth("the calls and markers they stand next to are counted",
+              [found("tr", "calls_to_action", "comment", "yorumlarda yazın"),
+               found("tr", "calls_to_action", "like", "like atmayı unutmayın"),
+               found("pt-BR", "calls_to_action", "comment", "comente aqui"),
+               found("es", "calls_to_action", "comment", "deja un comentario")] == [1] * 4)
+        turkish = os.path.join(tmp, "turkish")
+        write(turkish, "videos/t1/meta.json", json.dumps({"id": "t1", "title": "Neden?", "views": 10, "date": "20260101", "duration_s": 60}))
+        write(turkish, "videos/t1/transcript.txt", "kedi yavru sütü içer " * 20 + "lütfen abone olun")
+        case("report with the turkish lists", run("report.py", turkish, "--lang", "tr"), 0,
+             "word lists: Turkish", "Calls to action: subscribe at 98%")
+        case("report names the lists it used when none are found", run("report.py", turkish), 0,
+             "none found by these English word lists")
+        case("report with an unknown language", run("report.py", turkish, "--lang", "xx"), 2, "unknown language")
 
         # ages on 2026-06-01: 2, 31, 61, 92, 151 days
         grow = channel(os.path.join(tmp, "grow"), [("20260530", 100000), ("20260501", 6200), ("20260401", 12200),

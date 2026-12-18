@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """One readable report from a data folder: titles, lengths, age curve and transcript identity.
 
-  python report.py <data-folder> [--out report.md] [--json report.json]
+  python report.py <data-folder> [--lang en|tr|pt-BR|es] [--out report.md] [--json report.json]
 
-A part that cannot be measured is written as "not measured" with the reason.
+--lang is the language of the transcripts (default en); it picks the word lists for the
+transcript part. A part that cannot be measured is written as "not measured" with the reason.
 The folder can come from fetch_channel.py (videos/<id>/, duration_s) or from the
 competitor analysis fetcher (videos/<rank>_<views>_<id>/, duration_sec).
 """
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I does
 import measure_age_curve  # noqa: E402
 import measure_titles  # noqa: E402
 import measure_transcript  # noqa: E402
+import xray_lang  # noqa: E402
 import xray_lib as lib  # noqa: E402
 
 
@@ -60,18 +62,20 @@ def curve_section(data):
 def transcript_section(name, data):
     pronouns = data["pronouns_per_1000"]
     lines = ["### %s" % name, "",
-             "%d words. Per 1000 words: you %s, we %s, I %s."
-             % (data["words"], pronouns["you"], pronouns["we"], pronouns["I"]),
+             "%d words, word lists: %s. Per 1000 words: you %s, we %s, I %s."
+             % (data["words"], xray_lang.get(data["language"])["name"], pronouns["you"], pronouns["we"], pronouns["I"]),
              "", "| Marker | Per 1000 words |", "|---|---|"]
     lines += ["| %s | %s |" % (k.replace("_", " "), v) for k, v in data["markers_per_1000"].items()]
     calls = ["%s at %s" % (k.replace("_", " "), ", ".join("%d%%" % p for p in v))
              for k, v in data["calls_to_action_at_percent"].items() if v]
-    lines += ["", "Calls to action: " + ("; ".join(calls) if calls else "none found by these word lists")]
+    none = "none found by these %s word lists" % xray_lang.get(data["language"])["name"]
+    lines += ["", "Calls to action: " + ("; ".join(calls) if calls else none)]
     lines += ["", "Opening: " + " ".join(data["first_150_words"].split()[:40]) + " ..."]
     return lines
 
 
-def build(folder):
+def build(folder, lang="en"):
+    xray_lang.get(lang)  # fail early on an unknown language
     folder = Path(folder)
     if not folder.is_dir():
         raise lib.InputError("not a folder: %s" % folder)
@@ -93,7 +97,7 @@ def build(folder):
         path = video_folder / "transcript.txt"
         if len(result["transcripts"]) == 3 or not os.path.exists(path):
             continue
-        data, reason = attempt(lambda p: measure_transcript.measure(lib.read_text(p)), path)
+        data, reason = attempt(lambda p: measure_transcript.measure(lib.read_text(p), lang=lang), path)
         if data:
             result["transcripts"][meta["id"]] = data
             lines += transcript_section(str(meta.get("title")), data) + [""]
@@ -109,12 +113,13 @@ def main(argv=None):
     lib.utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder")
+    parser.add_argument("--lang", default="en", help="language of the transcripts: en, tr, pt-BR or es (default en)")
     parser.add_argument("--out", help="write the Markdown report here (default: print it)")
     parser.add_argument("--json", help="also write every measurement to this file")
     args = parser.parse_args(argv)
     try:
-        text, data = build(args.folder)
-    except lib.InputError as error:
+        text, data = build(args.folder, args.lang)
+    except (lib.InputError, xray_lang.UnknownLanguage) as error:
         print(error)
         return 2
     if args.json:

@@ -71,7 +71,11 @@ The same folder carries the whole chain for this invented channel, down to a scr
 | Master with `[PR-<No>]` tags | `master.txt` | `python -I -B -X utf8 scripts/check_pattern_coverage.py examples/demo-channel/pattern_list.md examples/demo-channel/decisions.md examples/demo-channel/master.txt` prints `RESULT: PASSED` |
 | Original script piece | `script-excerpt.md` | written from `master.txt`; shares no run of 4 words with the transcripts |
 
-## What's new in v2.8.0
+## What's new in v2.9.0
+
+- **Transcript measurement in four languages.** The channel report and the transcript measurement take `--lang` with `en`, `tr`, `pt-BR` or `es` (default `en`), and the word lists for those four languages live in `scripts/channel-xray/xray_lang.py`. Turkish capital letters (I, İ) are lowercased the Turkish way, and a trailing `*` in a list entry matches that stem with any letters after it, so word endings are caught. The report names the lists it used, and the channel-xray self-test went from 34 to 50 checks.
+
+### v2.8.0
 
 - **Channel report in one command, a generic decision form with answer recording, generic image reading.** `scripts/channel-xray/report.py` prints one Markdown report of a channel's titles, lengths, views against age and transcripts; `scripts/decision-forms/` builds a form from any Markdown table, records the pasted answers into a decisions table and checks coverage; `scripts/read_images.py` has a model CLI describe any images with your own prompt. The channel report and the decision forms each come with their own self-test and example. See [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading).
 
@@ -265,7 +269,7 @@ flowchart LR
 
 ## Helper scripts
 
-The skill ships twenty-seven scripts: fifteen in `scripts/`, seven in `scripts/channel-xray/` and five in `scripts/decision-forms/`. Run them with `python -I -X utf8`.
+The skill ships twenty-eight scripts: fifteen in `scripts/`, eight in `scripts/channel-xray/` and five in `scripts/decision-forms/`. Run them with `python -I -X utf8`.
 
 | Script | What it does |
 |---|---|
@@ -287,8 +291,9 @@ The skill ships twenty-seven scripts: fifteen in `scripts/`, seven in `scripts/c
 | `channel-xray/fetch_channel.py` | Collects a channel's most and least viewed videos with yt-dlp: titles, views, dates, lengths, descriptions and subtitle text, in the folder layout `report.py` reads |
 | `channel-xray/measure_titles.py` | Title patterns, first words, video lengths and the most viewed titles of a data folder or a plain list of titles |
 | `channel-xray/measure_age_curve.py` | Views per day against age, the newer-to-older ratio, a rank correlation and the share of the top video |
-| `channel-xray/measure_transcript.py` | Pronoun rates, marker rates per 1000 words, call-to-action positions and the opening words of a transcript; `--markers` takes your own word lists |
-| `channel-xray/report.py` | Runs the three measurements on one data folder and prints one Markdown report (`--out`, `--json`) |
+| `channel-xray/measure_transcript.py` | Pronoun rates, marker rates per 1000 words, call-to-action positions and the opening words of a transcript; `--lang` picks the word lists (`en`, `tr`, `pt-BR` or `es`, default `en`), `--markers` takes your own |
+| `channel-xray/report.py` | Runs the three measurements on one data folder and prints one Markdown report (`--lang`, `--out`, `--json`) |
+| `channel-xray/xray_lang.py` | The word lists per language (pronouns, stop words, markers, calls to action) for `measure_transcript.py` and `report.py` (imported, no command of its own) |
 | `channel-xray/xray_lib.py` | Shared helpers of the channel scripts (imported, no command of its own) |
 | `channel-xray/selftest.py` | Self-test of the channel scripts with a stand-in for yt-dlp; no network |
 | `decision-forms/make_form.py` | Builds a choose-and-fill HTML form from any Markdown table whose first column is `No` or `ID`, or from JSON; `--section N`, `--all`, `--options` |
@@ -338,7 +343,7 @@ Data fetched on 2026-12-01: 9 videos listed, 9 with details.
 9 titles, 7.1 words and 36.1 characters on average, 0 over 70 characters.
 ```
 
-For a real channel, `python -I -X utf8 scripts/channel-xray/fetch_channel.py https://www.youtube.com/@channel data/channel` writes that layout and `report.py data/channel --out data/channel/report.md` saves the report. `report.py` also reads a folder written by `fetch_competitor_data.py`: video folders named `<rank>_<views>_<id>`, the length in `duration_sec` and the titles in `titles.txt`. On the demo channel, `python -I -X utf8 scripts/channel-xray/report.py examples/demo-channel` counts 33 titles, gives `Video length in minutes: shortest 5.3, median 11.9, longest 16.2.` and measures the transcripts of the 3 most viewed videos. In quick mode the main route stays `fetch_competitor_data.py` with the `measure_*.py` scripts (thumbnails and NotebookLM transcripts come only from there); `report.py` is the one-command count next to it.
+For a real channel, `python -I -X utf8 scripts/channel-xray/fetch_channel.py https://www.youtube.com/@channel data/channel` writes that layout and `report.py data/channel --out data/channel/report.md` saves the report. `report.py` also reads a folder written by `fetch_competitor_data.py`: video folders named `<rank>_<views>_<id>`, the length in `duration_sec` and the titles in `titles.txt`. On the demo channel, `python -I -X utf8 scripts/channel-xray/report.py examples/demo-channel` counts 33 titles, gives `Video length in minutes: shortest 5.3, median 11.9, longest 16.2.` and measures the transcripts of the 3 most viewed videos. The transcript word lists exist in English, Turkish, Brazilian Portuguese and Spanish: for a Turkish channel run `python -I -X utf8 scripts/channel-xray/report.py data/channel --lang tr` (`en`, `tr`, `pt-BR` or `es`, default `en`), and the report names the lists it used. The language must match the transcripts, because lists of another language give few or wrong matches and the report can show no calls to action when there are some. Turkish, Portuguese and Spanish are often spoken without a pronoun, so there the pronoun counts cover only the pronouns actually said; the lists are short and rough, for comparing channels in one language. In quick mode the main route stays `fetch_competitor_data.py` with the `measure_*.py` scripts (thumbnails and NotebookLM transcripts come only from there); `report.py` is the one-command count next to it.
 
 **Recording the decisions (mandatory flow, item 5).** `make_form.py` reads the repo's pattern list as it is, because its first column is `No`:
 
@@ -375,7 +380,7 @@ python -I -X utf8 scripts/read_images.py work images/ --prompt my-prompt.txt
 
 It uses `agy` by default (`--cli` for another program), sends the images to that service under your account, and runs again from where it stopped.
 
-**Self-tests.** `python -I -B -X utf8 scripts/channel-xray/selftest.py` ends with `SELFTEST OK 34/34` and `python -I -B -X utf8 scripts/decision-forms/selftest.py` with `SELFTEST OK 50/50`.
+**Self-tests.** `python -I -B -X utf8 scripts/channel-xray/selftest.py` ends with `SELFTEST OK 50/50` and `python -I -B -X utf8 scripts/decision-forms/selftest.py` with `SELFTEST OK 50/50`.
 
 ## Reference
 
