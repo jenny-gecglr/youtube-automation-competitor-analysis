@@ -17,7 +17,7 @@ One end-to-end workflow takes you from a competitor's link to a channel setup, a
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 ![Self-test](https://github.com/jenny-gecglr/youtube-automation-competitor-analysis/actions/workflows/selftest.yml/badge.svg)
 
-**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [Architecture](#architecture) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
 ## See it in a minute
 
@@ -117,9 +117,51 @@ These are the author's own rules, found by running this analysis on real channel
 - **Two methods for the video, never one.** The minute-by-minute watch is checked against real frames and a sound measurement by code. In the first run, one tool's "music and sound effects" claim was disproved by the measurement.
 - **You keep the creative links.** Titles, thumbnails and hooks stay yours; the agent never rewrites them, and nothing enters the master without approval.
 
+## Architecture
+
+One Claude Code session follows the step order written in SKILL.md; Python scripts collect and measure the data, cheap model tools do the reading, and every model job is checked by a different tool or by code before the strong model accepts it. Hexagons are human decisions or code gates; the sections below show each mode step by step.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"},"flowchart":{"nodeSpacing":25,"rankSpacing":25,"padding":8,"wrappingWidth":300}}}%%
+flowchart TD
+    IN["Input: competitor channel link and target language"] --> MODE{{"You choose: understand, quick master draft or deep"}}
+    MODE --> ORCH["Orchestration: the main Claude Code session follows the step order in SKILL.md"]
+    ORCH -- "deep mode" --> CARD{{"You approve the channel identity card and genre"}}
+    CARD --> FETCH
+    ORCH -- "quick modes" --> FETCH["fetch_competitor_data.py: yt-dlp metadata, descriptions, thumbnails, Pillow measurements"]
+    FETCH --> NLM["NotebookLM through nlm: verbatim transcripts, persistent notebook per competitor"]
+    NLM -- "transcript missing" --> FB["Fallback: yt-dlp subtitles, then NotebookLM extension or Whisper (asked first), else listed as UNAVAILABLE in _summary.md, nothing filled in"]
+    NLM --> MEAS["Python measurement: measure_title_duration, measure_genre_curve, measure_channel_identity, measure_reading_level, verify_punctuation_repair"]
+    FB --> MEAS
+    MEAS --> READ["Cheap reader: Gemini agy or ChatGPT codex, else a small Claude model: reading, listing, scanning"]
+    READ --> JOBS["read_images.py and watch_video.py run batches through model_jobs.py; read_thumbnails.py has its own batching; both have a parallel limit"]
+    JOBS -.-> ERR["Error handling: retries, incomplete answers kept apart, stop when the first jobs all fail; model_jobs.py skips finished jobs on a rerun; watch_video.py refuses a work folder whose SHA-1 belongs to another video"]
+    READ --> CHK1["First check: a different tool or code, given the raw data, not the claim"]
+    CHK1 --> CHK2["Final check: the strong model compares the short report and writes a Verification section, one wrong sample makes the job unreliable"]
+    CHK2 -- "understand mode" --> OUTU["understanding.md, no questions and no master"]
+    CHK2 --> FORM["Pattern list, then make_section_form.py builds one HTML form per section"]
+    FORM --> DEC{{"You answer every row: Take, Merge or Skip, with an optional note"}}
+    DEC --> WRITE["decisions.md filled (record_answers.py is optional), the strong model writes only accepted rows into the master with PR tags"]
+    WRITE --> GATE{{"check_pattern_coverage.py: exit 0 complete, 1 something missing, 2 input error or failed self-test"}}
+    GATE -- "exit 1" --> WRITE
+    WRITE --> AUDIT["Master check: Python scans plus one independent check, a new round only for an open critical finding, stop and ask after 2"]
+    GATE -- "exit 0" --> OK{{"You decide the items in the final list, later.md included"}}
+    AUDIT --> OK
+    OK --> OUT["Outputs: data pack, analysis files with Verification sections, decisions.md, master prompt, later.md"]
+    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    class IN,ORCH,FETCH,FB,MEAS,JOBS,ERR,FORM,WRITE,AUDIT cBase
+    class MODE,CARD,DEC,OK cGate
+    class GATE cBase
+    class NLM,READ,CHK1,CHK2 cTool
+    class OUTU,OUT cOut
+```
+
 ## How it works
 
-The skill always starts by asking you one question and waits for your answer: **understand fast, quick master draft or deep?** Purple diamonds are your decisions and approval gates: nothing moves on without your answer. A green diamond is an automatic check.
+The skill always starts by asking you one question and waits for your answer: **understand fast, quick master draft or deep?** Highlighted diamonds are your decisions and approval gates: nothing moves on without your answer. A green diamond is an automatic check.
 
 ### Step 0: choose the mode
 
@@ -136,7 +178,7 @@ flowchart TD
     QM --> OUTQ["Master with only the rules you accepted"]
     DM --> OUTD["Audited master prompt and channel setup"]
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     class S0,UM,QM,DM cBase
@@ -160,7 +202,7 @@ flowchart TD
     CHECK["Code and a different tool check every agent job"] -.-> Q3
     CHECK -.-> Q6
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     class Q1,Q2,Q3,Q3B,Q4,Q5,Q6 cBase
@@ -194,7 +236,7 @@ flowchart TD
     CHECK -.-> LANG
     CHECK -.-> DEEP
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     class A1,A2,A2B,CURVE,A3,LANG,DEEP,RULES cBase
@@ -225,7 +267,7 @@ flowchart TD
     PG --> G6{"You approve the open points"}
     G6 --> M["Master prompt ready"]
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     class B1,B1B,B1C,B1D,B2,B2B,B3,B5,R,R2,FIX,PG cBase
     class G4,G5,G6 cGate
@@ -249,7 +291,7 @@ flowchart LR
     O --> J["7 Final judge runs the code itself: OK or RED"]
     J --> U{"You approve the script with the check report"}
     classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#582377,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
     class H,W,C1,C2,F,C3,O,J cBase
     class HK,U cGate
 ```
