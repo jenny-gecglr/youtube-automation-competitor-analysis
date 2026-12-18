@@ -11,6 +11,7 @@ Exit codes: 0 all pieces done, 1 some pieces missing, 2 input error.
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import re
@@ -43,14 +44,27 @@ def duration(path):
         raise jobs.InputError("ffprobe cannot read %s" % path)
 
 
+def fingerprint(path):
+    """SHA-1 of the whole file, read in 1 MB parts. Two different videos can share a name and a size."""
+    digest = hashlib.sha1()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def split(video, work, seconds, log):
     """Cut into pieces of the given length. pieces.json is written only after a complete cut."""
     index = os.path.join(work, "pieces.json")
-    source = {"file": os.path.basename(video), "bytes": os.path.getsize(video), "segment": seconds}
+    source = {"file": os.path.basename(video), "bytes": os.path.getsize(video), "segment": seconds,
+              "sha1": fingerprint(video)}
     if os.path.exists(index):
         saved = json.loads(jobs.read(index))
+        if "sha1" not in saved["source"]:
+            raise jobs.InputError("%s was cut by an older version that did not record the video's content; "
+                                  "use a new work folder" % work)
         if saved["source"] != source:
-            raise jobs.InputError("%s belongs to another video or segment length; use a new work folder" % work)
+            raise jobs.InputError("%s belongs to another video (different name, content or size) or segment length; use a new work folder" % work)
         return saved["pieces"]
     temp = os.path.join(work, "cut")
     shutil.rmtree(temp, ignore_errors=True)

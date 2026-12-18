@@ -4,15 +4,72 @@
 
 > Build a faceless YouTube automation channel from the ground up. One end-to-end workflow takes you from a competitor's link to a channel setup, an audited master prompt and the script of your first video. A script collects the data, cheap tools do the heavy reading, and every cheap-tool job is checked by code or by an independent strong-model pass, with unchecked claims labeled as such.
 
+*Claude Code skill, with Python helper scripts*
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 
-**Contents:** [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
-## What's new in v2.6.0
+## See it in a minute
 
-- **A script for the video watching step.** `scripts/watch_video.py` cuts a local video into pieces, lets Gemini (`agy`) watch them and writes one timeline with real times; run it again and only the missing pieces are sent. `scripts/check_frames.py` puts frames next to the rows so you can check them. Gemini stays optional.
+No API key, no account, no network. The folder `examples/demo-channel/` holds an invented competitor channel ("Marrowgate Clockworks": every name and number is invented) in exactly the format the collection script writes. Run the repo's real scripts on it from the repo root:
+
+```
+python -I -X utf8 scripts/measure_title_duration.py examples/demo-channel
+python -I -X utf8 scripts/measure_genre_curve.py examples/demo-channel
+python -I -X utf8 scripts/measure_channel_identity.py examples/demo-channel/videos/01_412800_DEMO0000001/transcript.txt
+python -I -X utf8 scripts/make_section_form.py examples/demo-channel/pattern_list.md 1 examples/demo-channel/output/section_form.html
+```
+
+The first command prints (first lines shown):
+
+```text
+{
+ "title_count": 33,
+ "video_meta_count": 18,
+ "words_mean": 6.7,
+ "words_median": 7,
+ "characters_mean": 35.2,
+ "characters_over_70": 0,
+ "ratio_percent": {
+  "contains_digit": 9.1,
+  "question_mark": 15.2,
+  "you_your_address": 15.2,
+  "ALL_CAPS_word": 0.0,
+  "separator_dash_pipe_colon": 9.1,
+  "starts_with_how_to": 3.0,
+  "starts_with_why_what_when_who": 21.2
+ },
+```
+
+The last command prints:
+
+```text
+written: examples/demo-channel/output/section_form.html 8702 bytes, 10 items
+section 1 rows 10, in the form 10
+```
+
+![The pattern-question form built by code from the demo list](assets/demo-form.png)
+
+*The choose-and-fill form that `make_section_form.py` builds from the demo list; saved outputs of all the scripts are in `examples/demo-channel/output/`.*
+
+The same folder carries the whole chain for this invented channel, down to a script piece (the decisions are the invented answers of an invented creator):
+
+| Step | File | Command |
+|---|---|---|
+| Raw observation | `titles.txt`, `videos/*/` | written by `scripts/fetch_competitor_data.py` |
+| Measured result | `output/*.json`, `pattern_list.md` | the `measure_*.py` commands above |
+| Human decision (overrules 3 of the 10 suggestions) | `decisions.md` | the form from `make_section_form.py` |
+| Master with `[PR-<No>]` tags | `master.txt` | `python -I -B -X utf8 scripts/check_pattern_coverage.py examples/demo-channel/pattern_list.md examples/demo-channel/decisions.md examples/demo-channel/master.txt` prints `RESULT: PASSED` |
+| Original script piece | `script-excerpt.md` | written from `master.txt`; shares no run of 4 words with the transcripts |
+
+## What's new in v2.7.0
+
+- **A demo data pack you can run in a minute.** `examples/demo-channel/` is an invented channel in the exact format the fetch script writes, with the real outputs of the measuring scripts and a real pattern-question form. No API key, account or network needed.
+
+- **Safer resume in `watch_video.py`.** The work folder now records a fingerprint (SHA-1) of the video, so two different videos with the same name and the same size can no longer share one folder. A work folder started by an older version is refused with a message; start a new one.
 
 Earlier versions: see the GitHub Releases page.
 

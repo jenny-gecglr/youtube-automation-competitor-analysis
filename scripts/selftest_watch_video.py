@@ -53,6 +53,11 @@ def write(path, text):
     return path
 
 
+def read_bytes(path):
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
 def read(*parts):
     with io.open(os.path.join(*parts), encoding="utf-8") as handle:
         return handle.read()
@@ -123,7 +128,31 @@ def main():
         nostamp = os.path.join(tmp, "nostamp")
         case("rows without a time are flagged", watch(nostamp, "nostamp"), 0)
         truth("flagged rows carry the piece start", "start after 0:30" in read(nostamp, "timeline.md"))
-        case("other segment length is refused", watch(work, "good", "--segment", "40"), 2, "another video or segment")
+        case("other segment length is refused", watch(work, "good", "--segment", "40"), 2, "another video")
+        # same name and same byte count, different content: must not reuse the old pieces
+        twin = os.path.join(tmp, "twin", "test.mp4")
+        os.makedirs(os.path.dirname(twin))
+        shutil.copyfile(video, twin)
+        with open(twin, "r+b") as handle:
+            handle.seek(os.path.getsize(twin) // 2)
+            byte = handle.read(1)
+            handle.seek(-1, 1)
+            handle.write(bytes([byte[0] ^ 0xFF]))
+        truth("the twin has the same name and size but other content",
+              os.path.getsize(twin) == os.path.getsize(video) and read_bytes(twin) != read_bytes(video))
+        called()
+        case("same name and size but other content is refused",
+             run("watch_video.py", twin, work, "--segment", "30", "--subject", "a test pattern", "--cli", fake,
+                 "--stagger", "0"), 2, "another video")
+        truth("the twin was never sent to the model", called() == [])
+        case("the real video still continues", watch(work), 0, "already done")
+        old_work = os.path.join(tmp, "old_work")
+        shutil.copytree(work, old_work)
+        index = os.path.join(old_work, "pieces.json")
+        data = json.loads(read(index))
+        data["source"].pop("sha1", None)
+        write(index, json.dumps(data))
+        case("a folder from an older version is refused", watch(old_work), 2, "older version")
         case("missing video", run("watch_video.py", "nope.mp4", work, "--cli", fake), 2, "no such video")
         case("missing CLI", run("watch_video.py", video, os.path.join(tmp, "nocli"), "--cli", "no-such-program"), 2,
              "model CLI not found")
