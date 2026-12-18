@@ -12,6 +12,8 @@ One end-to-end workflow takes you from a competitor's link to a channel setup, a
 
 **Needs:** Python 3 for the demo below (standard library only). The full skill adds Claude Code, `yt-dlp`, Pillow and the services listed in [Requirements](#requirements).
 
+**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the three self-tests on every push) and on Windows 11.
+
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
@@ -29,6 +31,8 @@ python -I -X utf8 scripts/measure_genre_curve.py examples/demo-channel
 python -I -X utf8 scripts/measure_channel_identity.py examples/demo-channel/videos/01_412800_DEMO0000001/transcript.txt
 python -I -X utf8 scripts/make_section_form.py examples/demo-channel/pattern_list.md 1 examples/demo-channel/output/section_form.html
 ```
+
+This run is written up as a short case study, with a template for your own, in [examples/demo-channel/case-study.md](examples/demo-channel/case-study.md).
 
 The first command prints (first lines shown):
 
