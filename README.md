@@ -122,7 +122,7 @@ These are the author's own rules, found by running this analysis on real channel
 One Claude Code session follows the step order written in SKILL.md; Python scripts collect and measure the data, cheap model tools do the reading, and every model job is checked by a different tool or by code before the strong model accepts it. Hexagons are human decisions or code gates; the sections below show each mode step by step.
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"},"flowchart":{"nodeSpacing":25,"rankSpacing":25,"padding":8,"wrappingWidth":300}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"},"flowchart":{"nodeSpacing":25,"rankSpacing":25,"padding":8,"wrappingWidth":300}}}%%
 flowchart TD
     IN["Input: competitor channel link and target language"] --> MODE{{"You choose: understand, quick master draft or deep"}}
     MODE --> ORCH["Orchestration: the main Claude Code session follows the step order in SKILL.md"]
@@ -148,10 +148,10 @@ flowchart TD
     GATE -- "exit 0" --> OK{{"You decide the items in the final list, later.md included"}}
     AUDIT --> OK
     OK --> OUT["Outputs: data pack, analysis files with Verification sections, decisions.md, master prompt, later.md"]
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
     class IN,ORCH,FETCH,FB,MEAS,JOBS,ERR,FORM,WRITE,AUDIT cBase
     class MODE,CARD,DEC,OK cGate
     class GATE cBase
@@ -161,12 +161,12 @@ flowchart TD
 
 ## How it works
 
-The skill always starts by asking you one question and waits for your answer: **understand fast, quick master draft or deep?** Highlighted diamonds are your decisions and approval gates: nothing moves on without your answer. A green diamond is an automatic check.
+The skill always starts by asking you one question and waits for your answer: **understand fast, quick master draft or deep?** Olive diamonds are your decisions and approval gates: nothing moves on without your answer. A dark plum diamond is an automatic check.
 
 ### Step 0: choose the mode
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     S0["Start: you give a competitor link and the channel language"] --> Q{"Understand fast, quick master draft or deep?"}
     Q -- "understand fast" --> UM["Steps 1 to 3 and 3b: data, code measurements, ONE reading, ONE video look, one-page summary"]
@@ -177,10 +177,10 @@ flowchart TD
     UM --> OUTU["understanding.md, no questions and no master"]
     QM --> OUTQ["Master with only the rules you accepted"]
     DM --> OUTD["Audited master prompt and channel setup"]
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
     class S0,UM,QM,DM cBase
     class Q cGate
     class OUTU,OUTQ,OUTD cOut
@@ -189,7 +189,7 @@ flowchart TD
 ### Quick mode: about 30-40 minutes
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     Q1["1 Fetch data by script: the 15 most viewed videos, transcripts, thumbnails"] --> Q2["2 Measure with code: identity, genre curve, title patterns, durations"]
     Q2 --> Q3["3 ONE agent reads: common and different features, why it worked, all rule candidates"]
@@ -201,10 +201,10 @@ flowchart TD
     Q6 --> OUT["Master with accepted rules, plus a Later list"]
     CHECK["Code and a different tool check every agent job"] -.-> Q3
     CHECK -.-> Q6
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
     class Q1,Q2,Q3,Q3B,Q4,Q5,Q6 cBase
     class G cGate
     class OUT cOut
@@ -217,7 +217,7 @@ The deep mode has two parts. **Part A** analyzes the competitor, **part B** turn
 ### Part A: analyze the competitor
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     A1["A1 Channel link, target language, scope"] --> A2["A2 Know the channel first: most viewed transcript, reading, code measurement"]
     A2 --> CARD["Channel identity card + genre guess + competitor definition"]
@@ -235,10 +235,10 @@ flowchart TD
     CHECK["Every cheap-tool job: first check by a different tool or code, final check by the strong model"] -.-> A2B
     CHECK -.-> LANG
     CHECK -.-> DEEP
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cTool fill:#C7B3A3,stroke:#8F8E66,color:#1D0C15,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cTool fill:#C7B3A3,stroke:#A3787B,color:#1D0C15,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
     class A1,A2,A2B,CURVE,A3,LANG,DEEP,RULES cBase
     class G1,G2,G3 cGate
     class CARD,PART_B cOut
@@ -248,7 +248,7 @@ flowchart TD
 ### Part B: from analysis to an audited master prompt
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     B1["B1 Rules list and genre approved, language decided"] --> B1B["B1b Topics and competitor videos ranked by Outlier and VPH"]
     B1B --> B1C["B1c Main-concept keyword measurement"]
@@ -266,9 +266,9 @@ flowchart TD
     R2 -- "no" --> PG["Pattern gate: check_pattern_coverage.py exits with 0"]
     PG --> G6{"You approve the open points"}
     G6 --> M["Master prompt ready"]
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
-    classDef cOut fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
+    classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
     class B1,B1B,B1C,B1D,B2,B2B,B3,B5,R,R2,FIX,PG cBase
     class G4,G5,G6 cGate
     class M cOut
@@ -279,7 +279,7 @@ flowchart TD
 Every script written under the master goes through this loop (B3):
 
 ```mermaid
-%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#1F3026","primaryTextColor":"#C7B3A3","primaryBorderColor":"#8F8E66","lineColor":"#8F8E66","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#1F3026"}}}%%
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart LR
     H["Hook"] --> HK{"You say hook ok"}
     HK --> W["1 Script written by the strong model"]
@@ -290,8 +290,8 @@ flowchart LR
     C3 --> O["6 Originality: overlap with earlier scripts and competitor"]
     O --> J["7 Final judge runs the code itself: OK or RED"]
     J --> U{"You approve the script with the check report"}
-    classDef cBase fill:#1F3026,stroke:#8F8E66,color:#C7B3A3,stroke-width:1.5px
-    classDef cGate fill:#4D1C2C,stroke:#A3787B,color:#E6D9CC,stroke-width:1.5px
+    classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
+    classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     class H,W,C1,C2,F,C3,O,J cBase
     class HK,U cGate
 ```
