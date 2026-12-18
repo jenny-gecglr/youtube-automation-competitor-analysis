@@ -15,6 +15,7 @@ One end-to-end workflow takes you from a competitor's link to a channel setup, a
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
+![Self-test](https://github.com/jenny-gecglr/youtube-automation-competitor-analysis/actions/workflows/selftest.yml/badge.svg)
 
 **Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
