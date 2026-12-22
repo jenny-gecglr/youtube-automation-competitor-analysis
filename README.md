@@ -6,20 +6,20 @@
 
 *Claude Code skill, with Python helper scripts*
 
-YouTube Research Kit is everything in this repository: the YouTube automation competitor analysis workflow below (that is the repository name) and standalone tools you can use without it, for counting a channel (`scripts/channel-xray`), recording your decisions (`scripts/decision-forms`) and reading images (`scripts/read_images.py`).
+YouTube Research Kit is everything in this repository: the YouTube automation competitor analysis workflow below (that is the repository name) and standalone tools you can use without it, for counting a channel (`scripts/channel-xray`), recording your decisions (`scripts/decision-forms`), reading images (`scripts/read_images.py`) and collecting video comments (`scripts/fetch_comments.py`).
 
 One end-to-end workflow takes you from a competitor's link to a channel setup, an audited master prompt and the script of your first video. A script collects the data, cheap tools do the heavy reading, and every cheap-tool job is checked by code or by an independent strong-model pass, with unchecked claims labeled as such.
 
 **Needs:** Python 3 for the demo below (standard library only). The full skill adds Claude Code, `yt-dlp`, Pillow and the services listed in [Requirements](#requirements).
 
-**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the three self-tests on every push) and on Windows 11.
+**Tested with:** Python 3.12 on Ubuntu (GitHub Actions runs the four self-tests on every push) and on Windows 11.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Claude Code skill](https://img.shields.io/badge/Claude%20Code-skill-blueviolet)
 ![Checks: code + independent checker](https://img.shields.io/badge/checks-code%20%2B%20independent%20checker-informational)
 ![Self-test](https://github.com/jenny-gecglr/youtube-automation-competitor-analysis/actions/workflows/selftest.yml/badge.svg)
 
-**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [Architecture](#architecture) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
+**Contents:** [See it in a minute](#see-it-in-a-minute) · [Three analyses](#step-0-choose-the-mode) · [Why](#why-this-exists) · [What makes it different](#what-makes-it-different) · [Architecture](#architecture) · [How it works](#how-it-works) · [What you get](#what-you-get) · [Helper scripts](#helper-scripts) · [Watching a local video](#watching-a-local-video) · [Comments and worn title words](#comments-and-worn-title-words) · [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading) · [Reference](#reference) · [Requirements](#requirements) · [Install](#install) · [Example prompts](#example-prompts) · [Example conversation](#example-conversation) · [FAQ](#faq) · [Limitations](#limitations) · [Credits](#credits) · [License](#license)
 
 ## See it in a minute
 
@@ -76,19 +76,11 @@ The same folder carries the whole chain for this invented channel, down to a scr
 | Master with `[PR-<No>]` tags | `master.txt` | `python -I -B -X utf8 scripts/check_pattern_coverage.py examples/demo-channel/pattern_list.md examples/demo-channel/decisions.md examples/demo-channel/master.txt` prints `RESULT: PASSED` |
 | Original script piece | `script-excerpt.md` | written from `master.txt`; shares no run of 4 words with the transcripts |
 
-## What's new in v2.9.0
+## What's new in v2.10.0
 
-- **Transcript measurement in four languages.** The channel report and the transcript measurement take `--lang` with `en`, `tr`, `pt-BR` or `es` (default `en`), and the word lists for those four languages live in `scripts/channel-xray/xray_lang.py`. Turkish capital letters (I, İ) are lowercased the Turkish way, and a trailing `*` in a list entry matches that stem with any letters after it, so word endings are caught. The report names the lists it used, and the channel-xray self-test went from 34 to 50 checks.
-
-### v2.8.0
-
-- **Channel report in one command, a generic decision form with answer recording, generic image reading.** `scripts/channel-xray/report.py` prints one Markdown report of a channel's titles, lengths, views against age and transcripts; `scripts/decision-forms/` builds a form from any Markdown table, records the pasted answers into a decisions table and checks coverage; `scripts/read_images.py` has a model CLI describe any images with your own prompt. The channel report and the decision forms each come with their own self-test and example. See [Channel report, decision forms and image reading](#channel-report-decision-forms-and-image-reading).
-
-### v2.7.0
-
-- **A demo data pack you can run in a minute.** `examples/demo-channel/` is an invented channel in the exact format the fetch script writes, with the real outputs of the measuring scripts and a real pattern-question form. No API key, account or network needed.
-
-- **Safer resume in `watch_video.py`.** The work folder now records a fingerprint (SHA-1) of the video, so two different videos with the same name and the same size can no longer share one folder. A work folder started by an older version is refused with a message; start a new one.
+- **Topics from the comments (step B1e).** `scripts/fetch_comments.py` reads the top comments of competitor videos with yt-dlp, without an API key or credits. The skill then groups them into questions, objections and requests, and only calls something a theme when it comes up under at least 3 different videos.
+- **Worked and flopped pairs (step A4b).** The skill sets a video that worked next to one that made the same promise and flopped, and `scripts/find_worn_title_words.py` lists the title words that are at least as common in the flopped titles as in the ones that worked.
+- Both scripts share a self-test that needs no network. See [Comments and worn title words](#comments-and-worn-title-words).
 
 Earlier versions: see the GitHub Releases page.
 
@@ -120,6 +112,11 @@ These are the author's own rules, found by running this analysis on real channel
 - **The master is audited like a script.** The skill tells Claude to build a Python checker calibrated on the competitor's own videos, with a mandatory self-test (the checker is generated per channel, not shipped as a file), and the master is audited once, with a new zero-context checker only for a critical finding that is still open (at most 2 checks, then it asks you).
 - **Two methods for the video, never one.** The minute-by-minute watch is checked against real frames and a sound measurement by code. In the first run, one tool's "music and sound effects" claim was disproved by the measurement.
 - **You keep the creative links.** Titles, thumbnails and hooks stay yours; the agent never rewrites them, and nothing enters the master without approval.
+
+Two rules for the title and comment steps (the idea behind these steps is credited in [Credits](#credits)):
+
+- **A theme needs 3 videos.** One loud comment is not a trend: a viewer question counts as a theme only when it comes up under at least 3 different videos, and every quote is searched for in the fetched files by code.
+- **Flops are read next to hits.** A video that worked is compared with one that made the same promise and flopped; the differences are written as observations, never as causes.
 
 ## Architecture
 
@@ -255,7 +252,9 @@ flowchart TD
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Georgia, serif","primaryColor":"#4D1C2C","primaryTextColor":"#C7B3A3","primaryBorderColor":"#A3787B","lineColor":"#A3787B","tertiaryTextColor":"#C7B3A3","edgeLabelBackground":"#4D1C2C","secondaryColor":"#4D1C2C","tertiaryColor":"#1D0C15","clusterBkg":"#1D0C15","clusterBorder":"#A3787B","titleColor":"#C7B3A3"}}}%%
 flowchart TD
     B1["B1 Rules list and genre approved, language decided"] --> B1B["B1b Topics and competitor videos ranked by Outlier and VPH"]
-    B1B --> B1C["B1c Main-concept keyword measurement"]
+    B1B --> A4B["A4b Pairs: a video that worked next to one that flopped, worn title words"]
+    A4B --> B1E["B1e Topics from the comments: questions and objections, you pick the ideas"]
+    B1E --> B1C["B1c Main-concept keyword measurement"]
     B1C --> B1D["B1d Keyword check on the vidIQ web screen before any video order"]
     B1D --> G4{"You approve the titles and the order?"}
     G4 --> B2["B2 Question form filled from the competitor: measured value, suggestion, your decision"]
@@ -273,7 +272,7 @@ flowchart TD
     classDef cBase fill:#4D1C2C,stroke:#A3787B,color:#C7B3A3,stroke-width:1.5px
     classDef cGate fill:#77732C,stroke:#C7B3A3,color:#F2E8DD,stroke-width:1.5px
     classDef cOut fill:#8F8E66,stroke:#C7B3A3,color:#1D0C15,stroke-width:1.5px
-    class B1,B1B,B1C,B1D,B2,B2B,B3,B5,R,R2,FIX,PG cBase
+    class B1,B1B,A4B,B1E,B1C,B1D,B2,B2B,B3,B5,R,R2,FIX,PG cBase
     class G4,G5,G6 cGate
     class M cOut
 ```
@@ -311,12 +310,14 @@ flowchart LR
 | A3b Language and niche | a language-gap scan, keyword measurements (Monthly searches, competition color, Keyword Score) and a translated-title test |
 | A10 Channel setup | 10 channel names checked for overlap, a keyword-based description, logo and banner prompts, a video timeline |
 | B1b Topic scoring | topics and competitor videos ranked by Outlier and VPH |
+| A4b Worked and flopped pairs | up to 6 pairs with the differences in title, thumbnail and first 60 seconds, and a list of worn title words |
+| B1e Topics from the comments | up to 5 themes, the objections, the viewers' own short phrases and up to 3 video ideas you choose from |
 | B1d Keyword check | monthly searches, competition and Overall score for every video's keyword, before the order |
 | B2 to B8 Master prompt | a question form with measured competitor values, an optional explained form for your own identity decisions (B2b), the master's structure, a CTA matrix, a rule-matrix template and a ready prompt for generating a per-channel Python checker with a self-test, an SEO section |
 
 ## Helper scripts
 
-The skill ships twenty-eight scripts: fifteen in `scripts/`, eight in `scripts/channel-xray/` and five in `scripts/decision-forms/`. Run them with `python -I -X utf8`.
+The skill ships thirty-one scripts: eighteen in `scripts/`, eight in `scripts/channel-xray/` and five in `scripts/decision-forms/`. Run them with `python -I -X utf8`.
 
 | Script | What it does |
 |---|---|
@@ -335,6 +336,9 @@ The skill ships twenty-eight scripts: fifteen in `scripts/`, eight in `scripts/c
 | `model_jobs.py` | The job runner behind `watch_video.py`: parallel limit, staggered starts, retries, log (imported by it, no command of its own) |
 | `selftest_watch_video.py` | Self-test of the watcher and the frame check on a generated test video with a stand-in model; nothing is uploaded |
 | `read_images.py` | Has a model CLI (default `agy`) describe any images with a prompt file you give (`--prompt`), in batches of 6, through `model_jobs.py`; merges the answers into `images.json` and lists the images left without a description |
+| `fetch_comments.py` | Reads the top comments of the videos you name with yt-dlp, drops the channel owner's, spam and repeated ones, sorts by likes and saves no author names |
+| `find_worn_title_words.py` | Compares two title lists and reports the words that are at least as common in the flopped titles as in the ones that worked |
+| `selftest_comments_and_titles.py` | Self-test of the two scripts above with a stand-in for yt-dlp; no network |
 | `channel-xray/fetch_channel.py` | Collects a channel's most and least viewed videos with yt-dlp: titles, views, dates, lengths, descriptions and subtitle text, in the folder layout `report.py` reads |
 | `channel-xray/measure_titles.py` | Title patterns, first words, video lengths and the most viewed titles of a data folder or a plain list of titles |
 | `channel-xray/measure_age_curve.py` | Views per day against age, the newer-to-older ratio, a rank correlation and the share of the top video |
@@ -367,6 +371,37 @@ python -I -X utf8 scripts/check_frames.py video.mp4 work
 ```
 
 The first command needs `ffmpeg` and a signed-in `agy`, and uploads the pieces to Google under your account. It writes `work/timeline.md`; the second writes `work/check/CHECK.md` with the frames. Treat a row as unchecked until you have compared it with the video. Without Gemini the workflow goes on as described in the FAQ.
+
+## Comments and worn title words
+
+Two small scripts behind steps B1e and A4b. Both also work on their own.
+
+**Fetch the top comments.** Needs `yt-dlp`, no API key and no account:
+
+```bash
+python -I -X utf8 scripts/fetch_comments.py data/channel/comments "https://www.youtube.com/watch?v=VIDEO_ID" --max 150
+```
+
+It writes one `<video id>.json` per video and a readable `comments.md` for the videos of that run, most liked first. The channel owner's comments, comments with a link or the word WhatsApp (mostly spam) and repeated ones are dropped. The names of the people who commented are not saved; an `@handle` inside a comment becomes `@user` and an e-mail address becomes `[email]`. A saved comment looks like this (invented example):
+
+```json
+{"likes": 41, "text": "Mine stops every winter, is it the oil?", "is_reply": false}
+```
+
+From there the skill (step B1e) groups the comments, checks by code that every quote really is in the files, and offers at most 3 video ideas for you to choose from. The comments belong to the people who wrote them: use them to understand your audience, do not republish them.
+
+**Find worn title words.** Give it the titles that worked and the titles that flopped, at least 5 each. With the invented titles in `examples/worked-and-flopped/`:
+
+```
+python -I -X utf8 scripts/find_worn_title_words.py examples/worked-and-flopped/worked.txt examples/worked-and-flopped/flopped.txt
+```
+
+```text
+WORN | forgotten | worked 1/6 | flopped 3/5
+WORN | clock | worked 2/6 | flopped 2/5
+```
+
+"forgotten" is the useful warning here; "clock" is simply what the channel is about, so you read the list and decide. The script counts, it does not explain why a video flopped.
 
 ## Channel report, decision forms and image reading
 
@@ -427,7 +462,7 @@ python -I -X utf8 scripts/read_images.py work images/ --prompt my-prompt.txt
 
 It uses `agy` by default (`--cli` for another program), sends the images to that service under your account, and runs again from where it stopped.
 
-**Self-tests.** `python -I -B -X utf8 scripts/channel-xray/selftest.py` ends with `SELFTEST OK 50/50` and `python -I -B -X utf8 scripts/decision-forms/selftest.py` with `SELFTEST OK 50/50`.
+**Self-tests.** `python -I -B -X utf8 scripts/channel-xray/selftest.py` ends with `SELFTEST OK 50/50`, `python -I -B -X utf8 scripts/decision-forms/selftest.py` with `SELFTEST OK 50/50` and `python -I -B -X utf8 scripts/selftest_comments_and_titles.py` with `SELFTEST OK 27/27`.
 
 ## Reference
 
@@ -443,7 +478,7 @@ Everything below is checked on the first run; the skill asks before installing a
 
 | Needed | For | How it is set up |
 |---|---|---|
-| Python 3, `yt-dlp`, Pillow | The data pack and measurements | `pip install yt-dlp pillow` |
+| Python 3, `yt-dlp`, Pillow | The data pack, the comments (B1e) and measurements | `pip install yt-dlp pillow` |
 | Node.js | yt-dlp's JavaScript runtime | Install from nodejs.org |
 | NotebookLM CLI (`nlm`) | Verbatim transcripts in a persistent notebook per competitor | `uv tool install notebooklm-mcp-cli` (or `pipx install notebooklm-mcp-cli`), then `nlm login` |
 | vidIQ MCP | Outlier, VPH, keyword research, channel search, video watching | Add the vidIQ MCP server to Claude Code and sign in. Without it, those steps ask you for vidIQ screenshots |
@@ -469,6 +504,7 @@ Or download the folder and place it at `~/.claude/skills/youtube-automation-comp
 - "New channel analysis, then prepare a master prompt from it."
 - "Which language has a gap for this channel's format?"
 - "Score my topic list by Outlier and VPH against this competitor."
+- "What do viewers keep asking under this competitor's videos?"
 
 ## Example conversation
 
@@ -521,9 +557,13 @@ Claude: Collecting the 15 most viewed and 3 least viewed videos now. When the
 - The pattern gate checks whether the tags are there; it does not read the text around a tag, so the independent checker of the master still has to.
 - Form choices are stored in the browser that opened the file; paste the copied result into the chat to keep it.
 - Genre counts are rough markers, not verdicts.
+- The top comments lean positive and come only from viewers who comment, not from everyone who watched.
+- A worn word is a count over your two title lists, not a reason why a video flopped.
 - It is a method for Claude Code, not a hosted service, and tool names such as vidIQ and NexLev may change.
 
 ## Credits
+
+The ideas of mining comments for topics and of comparing videos that worked with videos that flopped come from [TubeLab's youtube-research-skills](https://github.com/TubeLabHQ/youtube-research-skills) (MIT). The text, the rules and the code here are the author's own.
 
 The visual identity of this repository (its color palette and art direction) is the author's own. The banner illustration was generated with Google Flow (Nano Banana) from original prompts, and the lettering was added afterwards. The title is set in Cinzel Decorative, the script line in Pinyon Script and the subtitle in Cormorant Garamond, all under the SIL Open Font License.
 
